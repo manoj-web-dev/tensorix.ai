@@ -1,0 +1,68 @@
+---
+import { pricing } from '../data/site';
+---
+<section class="band" id="pricing" aria-labelledby="pricing-title">
+  <div class="wrap">
+    <div class="price-head">
+      <div class="band-head">
+        <h2 id="pricing-title">Pricing.</h2>
+        <p>Starting prices. After a free call you get a written quote with a fixed price for your exact scope.</p>
+      </div>
+      <div class="seg cur" role="group" aria-label="Currency">
+        <button type="button" aria-pressed="true" data-cur="inr">India (₹)</button>
+        <button type="button" aria-pressed="false" data-cur="usd">International ($)</button>
+      </div>
+    </div>
+
+    <div class="plans">
+      {pricing.map((p) => (
+        <article class:list={['plan', { 'plan--featured': p.featured }]}>
+          <h3>{p.name}</h3>
+          <p class="price" data-inr={p.inr} data-usd={p.usd}>{p.inr}</p>
+          <p class="note" data-inr={p.note.inr} data-usd={p.note.usd}>{p.note.inr}</p>
+          <p class="body">{p.body}</p>
+          <ul>{p.includes.map((i) => <li>{i}</li>)}</ul>
+          <a class:list={['btn', { 'btn--solid': p.featured }]} href="#contact" data-plan={p.name}>{p.cta}</a>
+        </article>
+      ))}
+    </div>
+    <p class="fine">Third-party costs such as hosting, domains and WhatsApp messages are paid by you directly, at cost.</p>
+  </div>
+</section>
+
+<style>
+  .price-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .price-head .band-head { margin-bottom: 0; }
+  .plans { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 1.25rem; align-items: stretch; }
+  .plan { display: flex; flex-direction: column; gap: 0.75rem; padding: 2rem 1.75rem; border-top: 1.5px solid var(--ink); }
+  .plan--featured { background: var(--ink); color: var(--paper); border-radius: var(--radius-m); border-top: 0; padding: 2.25rem 2rem; }
+  .plan--featured .note, .plan--featured .body { color: color-mix(in srgb, var(--paper) 72%, transparent); }
+  .plan--featured .btn { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+  .plan--featured .btn:hover { background: var(--pass); border-color: var(--pass); color: #fff; }
+  .plan--featured li::before { background: var(--paper); }
+  .plan h3 { font-size: var(--step-1); }
+  .price { font-family: var(--display); font-weight: 800; font-size: var(--step-3); letter-spacing: -0.03em; line-height: 1; }
+  .note { color: var(--graphite); font-size: var(--step--1); }
+  .body { color: var(--graphite); }
+  .plan ul { display: grid; gap: 0.45rem; margin-block: 0.5rem 1rem; font-size: 0.95rem; }
+  .plan li { padding-left: 1rem; position: relative; }
+  .plan li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 0.4rem; height: 1.5px; background: var(--ink); }
+  .plan .btn { margin-top: auto; }
+  .fine { margin-top: 2rem; color: var(--graphite); font-size: var(--step--1); }
+  @media (max-width: 900px) { .plans { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('.cur button')];
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const c = b.dataset.cur as 'inr' | 'usd';
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('#pricing [data-inr]').forEach((el) => { el.textContent = el.dataset[c]!; });
+  }));
+  // Pre-select the plan's service in the contact form
+  document.querySelectorAll<HTMLAnchorElement>('#pricing [data-plan]').forEach((a) =>
+    a.addEventListener('click', () => {
+      const notes = document.getElementById('cf-notes') as HTMLTextAreaElement | null;
+      if (notes && !notes.value) notes.value = `Interested in the ${a.dataset.plan} plan. `;
+    }));
+</script>

@@ -1,0 +1,68 @@
+---
+import { lifecycle, specialties } from '../data/site';
+---
+<section class="band" id="services" aria-labelledby="services-title">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 id="services-title">One team for every stage of your software.</h2>
+      <p>Hire us for a single stage, or for the whole journey from first sketch to steady traffic.</p>
+    </div>
+
+    <ol class="stages">
+      {lifecycle.map((s, i) => (
+        <li class="stage" id={`svc-${s.id}`}>
+          <span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div class="stage-text">
+            <h3>{s.title}</h3>
+            <p>{s.summary}</p>
+          </div>
+          <ul class="stage-list">
+            {s.items.map((it) => <li>{it}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+
+    <div class="spec">
+      <h3 class="spec-title">Across every stage</h3>
+      <div class="spec-grid">
+        {specialties.map((s) => (
+          <div>
+            <h4>{s.title}</h4>
+            <p>{s.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stages { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
+  .stage { display: grid; grid-template-columns: 4.5rem minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem 2.5rem; padding-block: 2rem; border-bottom: 1px solid var(--rule); }
+  .n { font-family: var(--display); font-weight: 700; font-size: var(--step-2); color: var(--pass); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stage-text { display: grid; gap: 0.6rem; align-content: start; }
+  .stage h3 { font-size: var(--step-2); }
+  .stage-text p { color: var(--graphite); max-width: 30rem; }
+  .stage-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 1.5rem; align-content: start; font-size: 0.95rem; }
+  .stage-list li { padding-left: 1rem; position: relative; }
+  .stage-list li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 0.4rem; height: 1.5px; background: var(--graphite); }
+
+  .spec { margin-top: clamp(3rem, 6vw, 4.5rem); display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem 2.5rem; }
+  .spec-title { grid-column: 2; font-size: var(--step-1); }
+  .spec-grid { grid-column: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 2.5rem; }
+  .spec-grid h4 { font-family: var(--display); font-size: 1.15rem; margin: 0 0 0.4rem; }
+  .spec-grid p { color: var(--graphite); font-size: 0.95rem; }
+
+  @media (max-width: 900px) {
+    .stage { grid-template-columns: 3rem 1fr; }
+    .stage-list { grid-column: 2; }
+    .spec { grid-template-columns: 1fr; }
+    .spec-title, .spec-grid { grid-column: 1; }
+    .spec-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  }
+  @media (max-width: 520px) {
+    .stage { grid-template-columns: 1fr; }
+    .stage-list { grid-column: 1; grid-template-columns: 1fr; }
+  }
+</style>

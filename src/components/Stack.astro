@@ -1,0 +1,82 @@
+---
+import { stack, waLink } from '../data/site';
+const total = stack.reduce((n, g) => n + g.items.length, 0);
+---
+<section class="band" id="stack" aria-labelledby="stack-title">
+  <div class="wrap">
+    <div class="stack-head">
+      <div class="band-head">
+        <h2 id="stack-title">Technologies we work with.</h2>
+        <p>We pick tools for your problem, not because they are in fashion. Here are {total} we use often.</p>
+      </div>
+      <div class="search">
+        <label for="stack-q">Find a technology</label>
+        <input id="stack-q" type="search" placeholder="e.g. Flutter, Kubernetes, RAG" autocomplete="off" />
+        <p class="count" id="stack-count" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="groups">
+      {stack.map((g) => (
+        <div class="group">
+          <h3>{g.group}</h3>
+          <ul>{g.items.map((t) => <li data-t={t.toLowerCase()}>{t}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+
+    <p class="empty" id="stack-empty" hidden>
+      It isn’t on this list, but we may still work with it.
+      <a class="link" id="stack-ask" href={waLink('Hi Tensorix.ai, do you work with ')} target="_blank" rel="noopener">Ask us on WhatsApp</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .stack-head { display: grid; grid-template-columns: 1fr minmax(16rem, 22rem); gap: 2rem 4rem; align-items: end; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .stack-head .band-head { margin-bottom: 0; }
+  .search { display: grid; gap: 0.45rem; }
+  .search label { font-weight: 600; font-size: 0.95rem; }
+  .search input { width: 100%; padding: 0.8rem 1rem; border-radius: var(--radius-s); border: 1.5px solid var(--rule); background: var(--surface); }
+  .search input:focus { border-color: var(--ink); outline: none; }
+  .count { color: var(--graphite); font-size: var(--step--1); min-height: 1.3em; }
+
+  .groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.25rem 3rem; }
+  .group { border-top: 1.5px solid var(--ink); padding-top: 1rem; }
+  .group[hidden] { display: none; }
+  .group h3 { font-size: 1.15rem; margin-bottom: 0.75rem; letter-spacing: -0.01em; }
+  .group ul { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .group li { padding: 0.28rem 0.65rem; border: 1px solid var(--rule); border-radius: var(--radius-s); font-size: 0.9rem; background: var(--surface); }
+  .group li[hidden] { display: none; }
+  .group li.hit { border-color: var(--pass); background: var(--pass-soft); }
+  .empty { font-size: var(--step-1); }
+
+  @media (max-width: 900px) { .groups { grid-template-columns: repeat(2, 1fr); } .stack-head { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .groups { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const q = document.getElementById('stack-q') as HTMLInputElement;
+  const groups = [...document.querySelectorAll<HTMLElement>('#stack .group')];
+  const count = document.getElementById('stack-count')!;
+  const empty = document.getElementById('stack-empty')!;
+  const ask = document.getElementById('stack-ask') as HTMLAnchorElement;
+  const askBase = ask.href.split('?')[0];
+
+  q.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase();
+    let hits = 0;
+    groups.forEach((g) => {
+      let gHits = 0;
+      g.querySelectorAll<HTMLElement>('li').forEach((li) => {
+        const m = !v || li.dataset.t!.includes(v);
+        li.hidden = !m; li.classList.toggle('hit', !!v && m);
+        if (m) gHits++;
+      });
+      g.hidden = gHits === 0; hits += gHits;
+    });
+    count.textContent = v ? (hits ? `${hits} match${hits === 1 ? '' : 'es'}` : '') : '';
+    empty.hidden = !v || hits > 0;
+    ask.href = `${askBase}?text=${encodeURIComponent(`Hi Tensorix.ai, do you work with ${q.value.trim()}?`)}`;
+  });
+</script>

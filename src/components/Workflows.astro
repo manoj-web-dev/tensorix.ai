@@ -1,0 +1,146 @@
+---
+import { workflows, waLink } from '../data/site';
+const first = workflows[0];
+---
+<section class="band" id="workflows" aria-labelledby="wf-title">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 id="wf-title">Ready-made workflows, set up for your business.</h2>
+      <p>Tested starting points for WhatsApp booking and sales. We adapt them to your rules, then connect your calendar, store or CRM. The chats below are sample conversations.</p>
+    </div>
+
+    <div class="seg wf-tabs" role="tablist" aria-label="Workflows">
+      {workflows.map((w, i) => (
+        <button type="button" role="tab" id={`wf-tab-${w.id}`} aria-controls="wf-panel" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-id={w.id}>
+          {w.name} <span class="for">for {w.for.toLowerCase()}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="wf" id="wf-panel" role="tabpanel" aria-labelledby={`wf-tab-${first.id}`}>
+      <div class="phone">
+        <div class="phone-top">
+          <span class="avatar" aria-hidden="true" id="wf-avatar">{first.contact[0]}</span>
+          <div>
+            <p class="contact" id="wf-contact">{first.contact}</p>
+            <p class="status">WhatsApp Business</p>
+          </div>
+          <button type="button" class="btn btn--small replay" id="wf-replay">Replay</button>
+        </div>
+        <ol class="chat" id="wf-chat" aria-live="polite">
+          {first.chat.map((t) => <li class={`msg msg--${t.from}`}>{t.text}</li>)}
+        </ol>
+      </div>
+
+      <div class="behind">
+        <h3>What happens behind the chat</h3>
+        <ol class="steps" id="wf-steps">
+          {first.behind.map((b) => <li>{b}</li>)}
+        </ol>
+        <p class="outcome" id="wf-outcome">{first.outcome}</p>
+        <a class="link" id="wf-cta" href={waLink(`Hi Tensorix.ai, I'd like to set up ${first.name} for my business.`)} target="_blank" rel="noopener">Set this up for my business</a>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="wf-data" set:html={JSON.stringify(workflows)} />
+</section>
+
+<style>
+  .wf-tabs { margin-bottom: 1.5rem; }
+  .for { font-weight: 400; opacity: 0.75; }
+  .wf { display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+
+  .phone { background: var(--surface); border: 1px solid var(--rule); border-radius: 22px; overflow: hidden; }
+  .phone-top { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1rem; border-bottom: 1px solid var(--rule); }
+  .avatar { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--pass); color: #fff; font-weight: 700; flex: none; }
+  .contact { font-weight: 600; line-height: 1.2; }
+  .status { color: var(--graphite); font-size: var(--step--1); }
+  .replay { margin-left: auto; }
+  .chat { list-style: none; margin: 0; padding: 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; min-height: 22rem; background: var(--paper-2); }
+  .chat :global(.msg) { max-width: 85%; padding: 0.6rem 0.85rem; border-radius: 14px; font-size: 0.95rem; line-height: 1.4; }
+  .chat :global(.msg--customer) { align-self: flex-start; background: var(--surface); border-bottom-left-radius: 4px; }
+  .chat :global(.msg--bot) { align-self: flex-end; background: var(--pass-soft); border-bottom-right-radius: 4px; }
+  .chat :global(.msg.is-new) { animation: pop 0.25s ease-out; }
+  .chat :global(.typing) { align-self: flex-end; color: var(--graphite); font-size: var(--step--1); }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+
+  .behind { display: grid; gap: 1.25rem; }
+  .behind h3 { font-size: var(--step-2); }
+  .steps { margin: 0; padding: 0; list-style: none; counter-reset: s; border-top: 1px solid var(--rule); }
+  .steps :global(li) { counter-increment: s; display: grid; grid-template-columns: 2.25rem 1fr; padding-block: 0.85rem; border-bottom: 1px solid var(--rule); }
+  .steps :global(li)::before { content: counter(s); font-family: var(--display); font-weight: 700; color: var(--pass); }
+  .outcome { font-family: var(--display); font-size: var(--step-1); font-weight: 600; letter-spacing: -0.01em; }
+
+  @media (max-width: 860px) { .wf { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  type Turn = { from: 'customer' | 'bot'; text: string };
+  type Flow = { id: string; name: string; contact: string; chat: Turn[]; behind: string[]; outcome: string };
+
+  const flows: Flow[] = JSON.parse(document.getElementById('wf-data')!.textContent!);
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.wf-tabs [role="tab"]')];
+  const panel = document.getElementById('wf-panel')!;
+  const chat = document.getElementById('wf-chat')!;
+  const steps = document.getElementById('wf-steps')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wa = document.getElementById('wf-cta') as HTMLAnchorElement;
+  const waBase = wa.href.split('?')[0];
+  let current = flows[0];
+  let timers: number[] = [];
+
+  const el = (tag: string, cls: string, text: string) => {
+    const n = document.createElement(tag); n.className = cls; n.textContent = text; return n;
+  };
+
+  function play(flow: Flow, animate: boolean) {
+    timers.forEach(clearTimeout); timers = [];
+    chat.replaceChildren();
+    if (!animate) { flow.chat.forEach((t) => chat.append(el('li', `msg msg--${t.from}`, t.text))); return; }
+    let at = 300;
+    flow.chat.forEach((t) => {
+      if (t.from === 'bot') {
+        timers.push(window.setTimeout(() => chat.append(el('li', 'typing', 'typing…')), at));
+        at += 900;
+      }
+      timers.push(window.setTimeout(() => {
+        chat.querySelector('.typing')?.remove();
+        chat.append(el('li', `msg msg--${t.from} is-new`, t.text));
+      }, at));
+      at += 1000;
+    });
+  }
+
+  function select(id: string, focus = false) {
+    current = flows.find((f) => f.id === id)!;
+    tabs.forEach((t) => {
+      const on = t.dataset.id === id;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on) { panel.setAttribute('aria-labelledby', t.id); if (focus) t.focus(); }
+    });
+    document.getElementById('wf-contact')!.textContent = current.contact;
+    document.getElementById('wf-avatar')!.textContent = current.contact[0];
+    document.getElementById('wf-outcome')!.textContent = current.outcome;
+    steps.replaceChildren(...current.behind.map((b) => el('li', '', b)));
+    wa.href = `${waBase}?text=${encodeURIComponent(`Hi Tensorix.ai, I'd like to set up ${current.name} for my business.`)}`;
+    play(current, !reduce);
+  }
+
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t.dataset.id!));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) select(tabs[(i + d + tabs.length) % tabs.length].dataset.id!, true);
+    });
+  });
+  document.getElementById('wf-replay')!.addEventListener('click', () => play(current, !reduce));
+
+  // Play the first conversation once, when it scrolls into view
+  if (!reduce) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) { play(current, true); io.disconnect(); }
+    }, { threshold: 0.4 });
+    io.observe(panel);
+  }
+</script>

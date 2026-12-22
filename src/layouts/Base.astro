@@ -1,0 +1,110 @@
+---
+import '../styles/global.css';
+import { company, faqs, lifecycle } from '../data/site';
+
+interface Props { title?: string; description?: string; noindex?: boolean }
+const {
+  title = `${company.name}: software development, testing, deployment and SEO`,
+  description = company.description,
+  noindex = false,
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const siteUrl = new URL(base, Astro.site ?? company.url).href; // e.g. https://manoj-web-dev.github.io/tensorix.ai/
+const canonical = new URL(Astro.url.pathname, Astro.site ?? company.url).href;
+const ogImage = company.ogImage ? new URL(company.ogImage.replace(/^\//, ''), siteUrl).href : '';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ProfessionalService',
+      '@id': `${siteUrl}#org`,
+      name: company.name,
+      legalName: company.legalName,
+      url: siteUrl,
+      description: company.description,
+      telephone: company.phoneE164,
+      email: company.email,
+      ...(ogImage && { image: ogImage }),
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: company.offices[0].city,
+        addressRegion: company.offices[0].region,
+        postalCode: company.offices[0].postal,
+        addressCountry: company.offices[0].country,
+      },
+      location: company.offices.map((o) => ({
+        '@type': 'Place',
+        name: `${company.name} ${o.label.toLowerCase()}`,
+        address: { '@type': 'PostalAddress', addressLocality: o.city, addressRegion: o.region, addressCountry: o.country },
+      })),
+      openingHoursSpecification: {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        opens: company.hours.open,
+        closes: company.hours.close,
+      },
+      areaServed: company.areaServed.map((name) => ({ '@type': 'Country', name })),
+      knowsLanguage: company.languages,
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Software services',
+        itemListElement: lifecycle.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, description: s.summary } })),
+      },
+      ...(company.social.length && { sameAs: company.social.map((s) => s.href) }),
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+  ],
+};
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <meta name="theme-color" content="#f1f2ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141a26" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_IN" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap"
+    />
+
+    <script is:inline>
+      (() => {
+        const saved = localStorage.getItem('theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+    <div class="toast" role="status" aria-live="polite" id="toast"></div>
+  </body>
+</html>

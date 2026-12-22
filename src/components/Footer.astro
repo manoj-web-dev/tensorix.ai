@@ -1,0 +1,54 @@
+---
+import { company, lifecycle, waLink } from '../data/site';
+const year = new Date().getFullYear();
+const home = import.meta.env.BASE_URL;
+---
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <div class="ftr-brand">
+      <a href={home} class="mark">tensorix<span>.</span>ai</a>
+      <p>{company.tagline}</p>
+    </div>
+    <nav aria-label="Services">
+      <h2>Services</h2>
+      <ul>{lifecycle.map((s) => <li><a href={`#svc-${s.id}`}>{s.title}</a></li>)}</ul>
+    </nav>
+    <nav aria-label="Company">
+      <h2>Company</h2>
+      <ul>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2>Contact</h2>
+      <ul>
+        <li><a href={`tel:${company.phoneE164}`}>{company.phoneDisplay}</a></li>
+        <li><a href={`mailto:${company.email}`}>{company.email}</a></li>
+        <li><a href={waLink('Hi Tensorix.ai')} target="_blank" rel="noopener">WhatsApp</a></li>
+        {company.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+  <div class="wrap ftr-base">
+    <p>© {year} {company.legalName}</p>
+    <p>{company.offices.map((o) => o.city).join(' and ')}, Tamil Nadu, India</p>
+  </div>
+</footer>
+
+<style>
+  .ftr { padding-block: 4rem 2rem; border-top: 1px solid var(--rule); }
+  .ftr-in { display: grid; grid-template-columns: 1.4fr 1fr 0.7fr 1fr; gap: 2.5rem; }
+  .mark { font-family: var(--display); font-weight: 800; font-size: 1.6rem; letter-spacing: -0.04em; text-decoration: none; }
+  .mark span { color: var(--pass); }
+  .ftr-brand p { color: var(--graphite); margin-top: 0.6rem; max-width: 20rem; }
+  .ftr h2 { font-size: 0.95rem; font-family: var(--body); letter-spacing: 0; margin-bottom: 0.8rem; }
+  .ftr ul { display: grid; gap: 0.45rem; }
+  .ftr li a { text-decoration: none; color: var(--graphite); font-size: 0.95rem; }
+  .ftr li a:hover { color: var(--ink); text-decoration: underline; }
+  .ftr-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); color: var(--graphite); font-size: var(--step--1); }
+  @media (max-width: 860px) { .ftr-in { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .ftr-in { grid-template-columns: 1fr; } }
+</style>

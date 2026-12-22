@@ -1,0 +1,86 @@
+---
+import { company, heroChecks } from '../data/site';
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <h1 id="hero-title" class="hero-title">
+      {heroChecks.map((c, i) => (
+        <span class="row" style={`--i:${i}`}>
+          <span class="verb">{c.verb}</span>
+          <span class="check" aria-hidden="true">
+            <span class="dot"></span>
+            <span class="job">{c.job}</span>
+            <span class="result">
+              <span class="r-run">running…</span>
+              <span class="r-pass">{c.result}</span>
+            </span>
+          </span>
+        </span>
+      ))}
+    </h1>
+
+    <div class="hero-foot">
+      <p class="lede">
+        Tensorix.ai is a software studio. We design and develop your website, app or AI product, test it,
+        deploy it to the cloud and do the SEO, so one team is responsible from the first line of code to the first page of Google.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn--solid" href="#contact">Start a project</a>
+        <a class="btn" href="#work">See our work</a>
+      </div>
+      <p class="where">From {company.offices.map((o) => o.city).join(' and ')}, for clients in India and abroad.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { padding-block: clamp(2rem, min(5vw, 7vh), 4.5rem) clamp(3rem, min(6vw, 9vh), 5.5rem); }
+
+  .hero-title { font-size: var(--step-hero); font-weight: 800; line-height: 0.95; letter-spacing: -0.045em; display: grid; font-variation-settings: 'opsz' 96; }
+  .row { display: grid; grid-template-columns: minmax(0, auto) 1fr; align-items: baseline; gap: 1.5rem; padding-block: 0.08em 0.12em; border-bottom: 1px solid var(--rule); }
+  .row:first-child { border-top: 1px solid var(--rule); }
+
+  .check { justify-self: end; display: inline-flex; align-items: center; gap: 0.7rem; font-family: var(--mono); font-size: clamp(0.72rem, 0.6rem + 0.35vw, 0.95rem); font-weight: 400; letter-spacing: 0; line-height: 1; color: var(--graphite); white-space: nowrap; translate: 0 -0.35em; }
+  .job { color: var(--ink); font-weight: 600; }
+  .dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--pass); box-shadow: 0 0 0 4px var(--pass-soft); }
+  .r-run { display: none; color: var(--run); }
+  .r-pass { color: var(--pass); }
+
+  /* Animated states, only when JS has opted in */
+  :global(.hero-anim) .row { --state: queued; }
+  :global(.hero-anim) .row .verb { color: color-mix(in srgb, var(--ink) 22%, transparent); transition: color 0.35s ease; }
+  :global(.hero-anim) .row .dot { background: var(--rule); box-shadow: none; }
+  :global(.hero-anim) .row .r-pass { display: none; }
+  :global(.hero-anim) .row.is-running .verb { color: var(--ink); }
+  :global(.hero-anim) .row.is-running .dot { background: var(--run); animation: pulse 0.7s ease-in-out infinite alternate; }
+  :global(.hero-anim) .row.is-running .r-run { display: inline; }
+  :global(.hero-anim) .row.is-done .verb { color: var(--ink); }
+  :global(.hero-anim) .row.is-done .dot { background: var(--pass); box-shadow: 0 0 0 4px var(--pass-soft); }
+  :global(.hero-anim) .row.is-done .r-pass { display: inline; }
+  @keyframes pulse { to { opacity: 0.35; } }
+
+  .hero-foot { display: grid; grid-template-columns: minmax(0, 36rem) auto; justify-content: space-between; align-items: end; gap: 2rem 3rem; margin-top: clamp(1.5rem, 3vh, 2.5rem); }
+  .lede { font-size: var(--step-1); line-height: 1.45; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .where { grid-column: 1 / -1; color: var(--graphite); font-size: var(--step--1); }
+
+  @media (max-width: 760px) {
+    .row { grid-template-columns: 1fr; gap: 0.2rem; padding-block: 0.15em 0.45em; }
+    .check { justify-self: start; translate: none; }
+    .hero-foot { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hero = document.querySelector('.hero');
+  if (hero && !reduce) {
+    hero.classList.add('hero-anim');
+    const rows = [...hero.querySelectorAll<HTMLElement>('.row')];
+    const STEP = 620;
+    rows.forEach((row, i) => {
+      setTimeout(() => row.classList.add('is-running'), 250 + i * STEP);
+      setTimeout(() => { row.classList.remove('is-running'); row.classList.add('is-done'); }, 250 + i * STEP + STEP);
+    });
+  }
+</script>

@@ -1,0 +1,118 @@
+/* ── Tokens ───────────────────────────────────────────── */
+:root {
+  --paper: #f1f2ec;
+  --paper-2: #e7e9e0;
+  --ink: #1a2233;
+  --graphite: #566070;
+  --rule: #d3d6cc;
+  --pass: #11795a;
+  --pass-soft: #d6eadf;
+  --run: #c98a06;
+  --surface: #ffffff;
+
+  --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  /* Modular scale, ratio ~1.2 from 16px. Large steps also respond to
+     viewport height, so laptops with display scaling (short viewports) stay balanced. */
+  --step--1: 0.84rem;
+  --step-0: 1rem;
+  --step-1: 1.18rem;
+  --step-2: 1.42rem;
+  --step-3: clamp(1.6rem, 1.1rem + 1.6vw, 2.25rem);
+  --step-4: clamp(1.95rem, min(1.2rem + 2.4vw, 6.5vh), 3.1rem);
+  --step-hero: clamp(2.7rem, min(1rem + 6.4vw, 12.5vh), 7.5rem);
+
+  --wrap: 74rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section: clamp(3.5rem, min(7vw, 12vh), 6.5rem);
+  --radius-s: 6px;
+  --radius-m: 14px;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --paper: #141a26;
+  --paper-2: #1b2232;
+  --ink: #e9ebe3;
+  --graphite: #a1a9b6;
+  --rule: #2c3547;
+  --pass: #3cc58f;
+  --pass-soft: #173a30;
+  --run: #f0b43a;
+  --surface: #1b2232;
+  color-scheme: dark;
+}
+
+/* ── Base ─────────────────────────────────────────────── */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+ul { margin: 0; padding: 0; list-style: none; }
+a { color: inherit; }
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2.5px solid var(--pass); outline-offset: 3px; border-radius: 3px; }
+
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--ink); color: var(--paper); padding: 0.6rem 1rem; border-radius: var(--radius-s); z-index: 100; }
+.skip:focus { top: 1rem; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── Layout ───────────────────────────────────────────── */
+.wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--gutter); }
+
+.band { padding-block: var(--section); border-top: 1px solid var(--rule); }
+.band--tint { background: var(--paper-2); }
+
+.band-head { display: grid; gap: 1.1rem; max-width: 46rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+.band-head h2 { font-size: var(--step-4); }
+.band-head p { color: var(--graphite); font-size: var(--step-1); line-height: 1.5; max-width: 38rem; }
+
+/* ── Buttons ──────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+  padding: 0.85rem 1.35rem; border-radius: 999px;
+  font-weight: 600; text-decoration: none; cursor: pointer;
+  border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+  transition: background-color 0.15s, color 0.15s;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn--solid { background: var(--ink); color: var(--paper); }
+.btn--solid:hover { background: var(--pass); border-color: var(--pass); color: #fff; }
+.btn--small { padding: 0.55rem 1rem; font-size: var(--step--1); }
+
+.link { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; }
+.link:hover { color: var(--pass); }
+
+/* Segmented toggle (used by pricing, work filter, demo tabs) */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--rule); border-radius: 22px; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 0.5rem 1rem; border-radius: 999px; cursor: pointer; font-size: var(--step--1); font-weight: 600; color: var(--graphite); }
+.seg button[aria-pressed='true'], .seg button[aria-selected='true'] { background: var(--ink); color: var(--paper); }
+
+/* Toast */
+.toast { position: fixed; left: 50%; bottom: 1.5rem; translate: -50% 1rem; opacity: 0; pointer-events: none; background: var(--ink); color: var(--paper); padding: 0.75rem 1.2rem; border-radius: 999px; font-size: var(--step--1); font-weight: 600; transition: opacity 0.2s, translate 0.2s; z-index: 60; }
+.toast.is-on { opacity: 1; translate: -50% 0; }

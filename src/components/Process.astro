@@ -1,0 +1,64 @@
+---
+import { process, comparison } from '../data/site';
+---
+<section class="band band--tint" id="process" aria-labelledby="process-title">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 id="process-title">How a project runs.</h2>
+      <p>Six steps, with a fixed price agreed before any code is written.</p>
+    </div>
+
+    <ol class="proc">
+      {process.map((p, i) => (
+        <li>
+          <span class="pn" aria-hidden="true">{i + 1}</span>
+          <h3>{p.step}</h3>
+          <p>{p.body}</p>
+        </li>
+      ))}
+    </ol>
+
+    <div class="cmp">
+      <h3 class="cmp-title">What you get compared with a typical agency</h3>
+      <div class="cmp-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col"><span class="sr-only">Topic</span></th><th scope="col">Typical agency</th><th scope="col">Tensorix.ai</th></tr>
+          </thead>
+          <tbody>
+            {comparison.map((r) => (
+              <tr><th scope="row">{r.topic}</th><td>{r.typical}</td><td class="us">{r.us}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .proc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); }
+  .proc li { position: relative; padding: 0 1.25rem 0 0; display: grid; gap: 0.5rem; align-content: start; }
+  .proc li::before { content: ''; position: absolute; top: 1.05rem; left: 2.4rem; right: 0.5rem; height: 1.5px; background: var(--rule); }
+  .proc li:last-child::before { display: none; }
+  .pn { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 1.5px solid var(--pass); color: var(--pass); font-weight: 700; font-size: 0.95rem; background: var(--paper-2); position: relative; margin-bottom: 0.5rem; }
+  .proc h3 { font-size: 1.2rem; }
+  .proc p { color: var(--graphite); font-size: 0.95rem; }
+
+  .cmp { margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+  .cmp-title { font-size: var(--step-2); margin-bottom: 1.5rem; max-width: 30rem; }
+  .cmp-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 40rem; }
+  th, td { text-align: left; padding: 1rem 1.25rem 1rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th { font-size: var(--step--1); color: var(--graphite); font-weight: 600; border-bottom: 1.5px solid var(--ink); }
+  tbody th { font-family: var(--display); font-weight: 700; width: 9rem; }
+  td { color: var(--graphite); width: 40%; }
+  td.us { color: var(--ink); font-weight: 500; }
+  thead th:last-child { color: var(--pass); }
+
+  @media (max-width: 960px) {
+    .proc { grid-template-columns: repeat(2, 1fr); gap: 2rem 1.5rem; }
+    .proc li::before { display: none; }
+  }
+  @media (max-width: 520px) { .proc { grid-template-columns: 1fr; } }
+</style>

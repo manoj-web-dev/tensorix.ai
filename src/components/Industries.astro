@@ -1,0 +1,31 @@
+---
+import { industries } from '../data/site';
+---
+<section class="band band--tint" id="industries" aria-labelledby="industries-title">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 id="industries-title">Industries we know well.</h2>
+      <p>We also build for any other business. These are the sectors where we already have ready-made workflows and know the daily problems.</p>
+    </div>
+
+    <dl class="ind">
+      {industries.map((it) => (
+        <div class="ind-row">
+          <dt>{it.name}</dt>
+          <dd class="who">{it.who}</dd>
+          <dd class="builds">{it.builds}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .ind { margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 3rem; }
+  .ind-row { padding-block: 1.4rem; border-top: 1px solid var(--rule); display: grid; gap: 0.3rem; }
+  dt { font-family: var(--display); font-weight: 700; font-size: var(--step-1); letter-spacing: -0.015em; }
+  dd { margin: 0; }
+  .who { color: var(--graphite); font-size: 0.95rem; }
+  .builds { font-size: 0.95rem; }
+  @media (max-width: 760px) { .ind { grid-template-columns: 1fr; } }
+</style>

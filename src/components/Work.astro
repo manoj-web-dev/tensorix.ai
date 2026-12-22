@@ -1,0 +1,64 @@
+---
+import { projects } from '../data/site';
+const kinds = ['All', ...new Set(projects.map((p) => p.kind))];
+---
+<section class="band band--tint" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 id="work-title">Selected work.</h2>
+      <p>Client websites and research projects that are live on the web. Open any of them to see the work for yourself.</p>
+    </div>
+
+    <div class="seg work-filter" role="group" aria-label="Filter projects">
+      {kinds.map((k, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-kind={k}>{k}</button>)}
+    </div>
+
+    <ul class="projects">
+      {projects.map((p) => (
+        <li class="proj" data-kind={p.kind}>
+          <a href={p.href} target="_blank" rel="noopener">
+            <span class="p-kind">{p.kind}</span>
+            <span class="p-main">
+              <span class="p-name">{p.name}</span>
+              <span class="p-what">{p.what}</span>
+            </span>
+            <span class="p-tags">{p.tags.join(', ')}</span>
+            <svg class="p-arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .work-filter { margin-bottom: 1.5rem; }
+  .projects { border-top: 1.5px solid var(--ink); }
+  .proj[hidden] { display: none; }
+  .proj a { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 14rem 1.5rem; gap: 0.5rem 2rem; align-items: baseline; padding-block: 1.35rem; border-bottom: 1px solid var(--rule); text-decoration: none; }
+  .p-kind { color: var(--graphite); font-size: var(--step--1); }
+  .p-main { display: grid; gap: 0.25rem; }
+  .p-name { font-family: var(--display); font-weight: 700; font-size: var(--step-2); letter-spacing: -0.02em; line-height: 1.1; }
+  .p-what { color: var(--graphite); max-width: 38rem; }
+  .p-tags { font-size: var(--step--1); color: var(--graphite); }
+  .p-arrow { align-self: center; color: var(--graphite); transition: translate 0.15s, color 0.15s; }
+  .proj a:hover .p-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+  .proj a:hover .p-arrow { color: var(--pass); translate: 2px -2px; }
+
+  @media (max-width: 860px) {
+    .proj a { grid-template-columns: 1fr 1.5rem; }
+    .p-kind, .p-main, .p-tags { grid-column: 1; }
+    .p-arrow { grid-column: 2; grid-row: 1 / span 3; }
+  }
+</style>
+
+<script>
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('.work-filter button')];
+  const items = [...document.querySelectorAll<HTMLElement>('.proj')];
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.kind;
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    items.forEach((it) => { it.hidden = k !== 'All' && it.dataset.kind !== k; });
+  }));
+</script>

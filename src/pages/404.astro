@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+const home = import.meta.env.BASE_URL;
+---
+<Base title="Page not found | Tensorix.ai" noindex>
+  <main id="main" class="wrap nf">
+    <p class="code">404</p>
+    <h1>This page doesn’t exist.</h1>
+    <p>The link may be old, or the address may have a typo.</p>
+    <a class="btn btn--solid" href={home}>Go to the home page</a>
+  </main>
+</Base>
+
+<style>
+  .nf { min-height: 80vh; display: grid; align-content: center; justify-items: start; gap: 1.25rem; }
+  .code { font-family: var(--display); font-weight: 800; font-size: var(--step-hero); line-height: 0.9; color: var(--pass); letter-spacing: -0.05em; }
+  h1 { font-size: var(--step-4); }
+  p { color: var(--graphite); font-size: var(--step-1); }
+</style>

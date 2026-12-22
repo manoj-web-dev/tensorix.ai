@@ -1,0 +1,139 @@
+---
+import { company, contactServices, budgets, waLink } from '../data/site';
+---
+<section class="band contact-band" id="contact" aria-labelledby="contact-title">
+  <div class="wrap contact">
+    <div class="c-info">
+      <h2 id="contact-title">Tell us what you want to build.</h2>
+      <p class="c-lede">Fill in the form and it opens WhatsApp with your message ready to send. We reply within one working day, usually sooner.</p>
+
+      <dl class="c-list">
+        <div><dt>WhatsApp and phone</dt><dd><a class="link" href={`tel:${company.phoneE164}`}>{company.phoneDisplay}</a></dd></div>
+        <div><dt>Email</dt><dd><a class="link" href={`mailto:${company.email}`}>{company.email}</a></dd></div>
+        {company.offices.map((o) => (
+          <div><dt>{o.label}</dt><dd>{o.city}, {o.region}{o.postal && ` ${o.postal}`}, India</dd></div>
+        ))}
+        <div><dt>Hours</dt><dd>{company.hours.days}, 9 am to 9 pm IST</dd></div>
+      </dl>
+    </div>
+
+    <form class="c-form" id="contact-form" novalidate data-wa={waLink('')}>
+      <div class="f-row">
+        <div class="f"><label for="cf-name">Your name</label><input id="cf-name" name="name" required autocomplete="name" /></div>
+        <div class="f"><label for="cf-company">Company <span class="opt">(optional)</span></label><input id="cf-company" name="company" autocomplete="organization" /></div>
+      </div>
+      <div class="f-row">
+        <div class="f"><label for="cf-phone">WhatsApp number</label><input id="cf-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" /></div>
+        <div class="f">
+          <label for="cf-budget">Budget</label>
+          <select id="cf-budget" name="budget">{budgets.map((b) => <option>{b}</option>)}</select>
+        </div>
+      </div>
+      <fieldset class="f">
+        <legend>What do you need?</legend>
+        <div class="chips">
+          {contactServices.map((s, i) => (
+            <label class="chip"><input type="checkbox" name="service" value={s} /><span>{s}</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="f">
+        <label for="cf-notes">Tell us about the project</label>
+        <textarea id="cf-notes" name="notes" rows="4" required placeholder="What it should do, who will use it, and any deadline"></textarea>
+      </div>
+      <p class="err" id="cf-err" role="alert"></p>
+      <div class="f-act">
+        <button class="btn btn--solid" type="submit">Send on WhatsApp</button>
+        <button class="btn" type="button" id="cf-copy">Copy message</button>
+      </div>
+      <p class="privacy">Nothing is stored on this website. Your message is sent only when you press send in WhatsApp.</p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .contact-band { background: var(--ink); color: var(--paper); border-top: 0; }
+  .contact { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 3rem 5rem; }
+  .c-info { display: grid; gap: 1.5rem; align-content: start; }
+  .c-info h2 { font-size: var(--step-4); }
+  .c-lede { font-size: var(--step-1); line-height: 1.45; color: color-mix(in srgb, var(--paper) 75%, transparent); max-width: 30rem; }
+  .c-list { margin: 1rem 0 0; display: grid; gap: 0; }
+  .c-list div { display: grid; grid-template-columns: 10rem 1fr; gap: 1rem; padding-block: 0.8rem; border-top: 1px solid color-mix(in srgb, var(--paper) 18%, transparent); }
+  .c-list dt { color: color-mix(in srgb, var(--paper) 62%, transparent); font-size: 0.95rem; }
+  .c-list dd { margin: 0; }
+  .contact-band :focus-visible { outline-color: var(--paper); }
+
+  .c-form { background: var(--paper); color: var(--ink); border-radius: var(--radius-m); padding: clamp(1.5rem, 3vw, 2.25rem); display: grid; gap: 1.1rem; align-content: start; }
+  .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .f { display: grid; gap: 0.4rem; border: 0; margin: 0; padding: 0; min-width: 0; }
+  .f label, legend { font-weight: 600; font-size: 0.95rem; padding: 0; }
+  legend { margin-bottom: 0.5rem; }
+  .opt { font-weight: 400; color: var(--graphite); }
+  input:not([type='checkbox']), select, textarea { width: 100%; padding: 0.75rem 0.9rem; border: 1.5px solid var(--rule); border-radius: var(--radius-s); background: var(--surface); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); }
+  [aria-invalid='true'] { border-color: #c2412d !important; }
+  textarea { resize: vertical; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .chip span { display: inline-block; padding: 0.42rem 0.8rem; border: 1.5px solid var(--rule); border-radius: 999px; font-size: 0.9rem; cursor: pointer; background: var(--surface); }
+  .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .chip input:focus-visible + span { outline: 2.5px solid var(--pass); outline-offset: 2px; }
+  .err { color: #c2412d; font-weight: 600; font-size: 0.95rem; min-height: 0; }
+  .err:empty { display: none; }
+  .f-act { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .privacy { color: var(--graphite); font-size: var(--step--1); }
+
+  @media (max-width: 900px) { .contact { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .f-row { grid-template-columns: 1fr; } .c-list div { grid-template-columns: 1fr; gap: 0.2rem; } }
+</style>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  const err = document.getElementById('cf-err')!;
+  const base = form.dataset.wa!.split('?')[0];
+
+  function toast(msg: string) {
+    const t = document.getElementById('toast')!;
+    t.textContent = msg; t.classList.add('is-on');
+    setTimeout(() => t.classList.remove('is-on'), 2400);
+  }
+
+  function build(): string | null {
+    const d = new FormData(form);
+    const required: [string, string][] = [['name', 'your name'], ['phone', 'your WhatsApp number'], ['notes', 'a few lines about the project']];
+    const missing = required.filter(([k]) => !String(d.get(k) ?? '').trim());
+    form.querySelectorAll('[required]').forEach((el) =>
+      el.setAttribute('aria-invalid', String(missing.some(([k]) => (el as HTMLInputElement).name === k))));
+    if (missing.length) {
+      err.textContent = `Add ${missing.map(([, l]) => l).join(', ')} to continue.`;
+      (form.querySelector('[aria-invalid="true"]') as HTMLElement)?.focus();
+      return null;
+    }
+    err.textContent = '';
+    const services = d.getAll('service').join(', ') || 'Not sure yet';
+    return [
+      'Hi Tensorix.ai, I have a project enquiry.',
+      '',
+      `Name: ${d.get('name')}`,
+      d.get('company') ? `Company: ${d.get('company')}` : '',
+      `WhatsApp: ${d.get('phone')}`,
+      `Need: ${services}`,
+      `Budget: ${d.get('budget')}`,
+      '',
+      `Project: ${d.get('notes')}`,
+    ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const msg = build();
+    if (msg) window.open(`${base}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  });
+
+  document.getElementById('cf-copy')!.addEventListener('click', async () => {
+    const msg = build();
+    if (!msg) return;
+    try { await navigator.clipboard.writeText(msg); toast('Message copied'); }
+    catch { toast('Copy failed. Select the text and copy it manually.'); }
+  });
+</script>
